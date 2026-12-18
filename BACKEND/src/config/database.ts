@@ -1,9 +1,13 @@
 import mongoose from "mongoose";
-import { tryCast } from "typescript/unstable/ast";
+
 
 export const connectDB  = async () => {
     try {
-        await mongoose.connect(process.env.MONGODB_URI as string)
+        const mongoUri = process.env.MONGODB_URI
+        if(!mongoUri){
+            throw new Error ("MongoDB_URI environment variable is not defined")
+        }
+        await mongoose.connect(mongoUri)
         console.log("MongoDB connected successfully")
     } catch (error) {
          console.log("MongoDB connection error:", error)
