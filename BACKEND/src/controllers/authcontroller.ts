@@ -17,7 +17,7 @@ export async function getMe(req: AuthRequest,res: Response, next: NextFunction){
         res.status(200).json(user)
     } catch (error) {
         res.status(500).json({message:"Internal server error"})
-        next()
+        next(error)
     }
 
 }
@@ -48,6 +48,6 @@ export async function authCallback(req: Request, res: Response, next: NextFuncti
     res.json(user)
  } catch (error) {
     res.status(500).json({message: "Internal server error"})
-    next()
+    next(error)
  }
 }
