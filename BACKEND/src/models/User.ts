@@ -18,7 +18,7 @@ const UserSchema = new Schema<IUser>({
  name:{
     type: String,
     required: true,
-    trimEnd: true,
+    trim: true,
  },
  email:{
     type: String,
