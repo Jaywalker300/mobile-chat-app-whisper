@@ -23,7 +23,7 @@ export const protectedRoute =[
 catch (error) {
     console.error('Error retrieving user ID:', error);
     return res.status(500).json({ message: 'Internal server error' });
-    next()
+    next(error)
   }
 
 }
