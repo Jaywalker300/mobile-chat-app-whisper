@@ -1,6 +1,7 @@
 import type { NextFunction, Response} from "express"
 import type { AuthRequest } from "../middleware/auth";
 import { chat } from "../models/Chat";
+import {Types} from "mongoose"
 
 
 export async function getChats( req:AuthRequest, res:Response, next:NextFunction){
@@ -37,6 +38,20 @@ export async function getOrCreateChat( req:AuthRequest, res:Response, next:NextF
     const userId = req.userId
     const { participantId} = req.params
 
+    if(!participantId){
+        res.status(400).json({message: "participantId is required"})
+        return
+    }
+
+    if(typeof participantId !== "string" || !Types.ObjectId.isValid(participantId)){
+        res.status(400).json({message: "participantId is not valid"})
+        return
+    }
+
+    if(userId===participantId){
+        res.status(400).json({message: "You cannot create a chat with yourself"})
+        return
+    }
 
     //check if user already exists
 
