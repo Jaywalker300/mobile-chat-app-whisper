@@ -8,9 +8,6 @@ import {chat} from "../models/Chat"
 import {User} from "../models/User"
   
 
-interface SocketWithUserId extends Socket {
-    userId: string
-}
 
 // store online users in memory : userId -> socketId
 
@@ -21,7 +18,7 @@ export const initializeSocket =(httpserver:HttpServer)=>{
         "http://localhost:8081", // Expo Mobile
         "http://localhost:5173", // Vite Web Dev
         process.env.FRONTEND_URL as string // production
-    ]
+    ].filter(Boolean) as string[] // remove any undefined values
 
     const io = new SocketServer(httpserver, { cors:{origin:allowedOrigns}})
 
@@ -44,7 +41,7 @@ export const initializeSocket =(httpserver:HttpServer)=>{
                 const user = await User.findOne({clerkId})
                 if (!user) return next(new Error("User not found"));
 
-                (socket as SocketWithUserId).userId = user._id.toString();
+                socket.data.userId = user._id.toString();
                 return next() 
             } catch (error) {
                 return next(new Error("Authentication error"))
@@ -56,7 +53,7 @@ export const initializeSocket =(httpserver:HttpServer)=>{
     // it's the event that is triggered when a new client connects to the server
 
     io.on("connection", (socket) =>{
-        const userId = (socket as SocketWithUserId).userId;
+        const userId = socket.data.userId;
 
         // send list of currently online users to the newly connected client
         socket.emit("online-users", {userIds: Array.from(onlineUsers.keys())})
@@ -107,7 +104,7 @@ export const initializeSocket =(httpserver:HttpServer)=>{
             chatDoc.lastMessageAt = new Date()
             await chatDoc.save()
             
-            await message.populate("sender", "name email avatar");
+            await message.populate("sender", "name avatar");
             
             // emit to chat room (for users inside the chat)
             io.to(`chat:${chatId}`).emit("new-message", message);
